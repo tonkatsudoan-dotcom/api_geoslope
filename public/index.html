@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Item ManagerS</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+    }
+    form {
+      margin-bottom: 1rem;
+    }
+    input, button {
+      padding: 0.5rem;
+      margin-right: 0.5rem;
+    }
+    
+    ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+    li {
+      margin: 0.5rem 0;
+    }
+  </style>
+
+</head>
+<body>
+  <h1>Item Managerssssss</h1>
+  <p>hello</p>
+
+  <form id="itemForm">
+    <input type="text" id="name" placeholder="Item name" required />
+    <input type="number" id="quantity" placeholder="Quantity" required />
+    <button type="submit">Add Item</button>
+  </form>
+
+  <ul id="itemList"></ul>
+
+  <script>
+    const apiUrl = 'http://localhost:3000/api/items';
+
+    const itemList = document.getElementById('itemList');
+    const itemForm = document.getElementById('itemForm');
+    const nameInput = document.getElementById('name');
+    const quantityInput = document.getElementById('quantity');
+
+    // Fetch and render items
+    async function fetchItems() {
+      itemList.innerHTML = '';
+      const res = await fetch(apiUrl);
+      const items = await res.json();
+
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <strong>${item.name}</strong> (Qty: ${item.quantity})
+          <button onclick="deleteItem('${item._id}')">Delete</button>
+          <button onclick="editItem('${item._id}', '${item.name}', ${item.quantity})">Edit</button>
+        `;
+        itemList.appendChild(li);
+      });
+    }
+
+    // Add new item
+    itemForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = nameInput.value;
+      const quantity = quantityInput.value;
+
+      await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, quantity })
+      });
+
+      nameInput.value = '';
+      quantityInput.value = '';
+      fetchItems();
+    });
+
+    // Delete item
+    async function deleteItem(id) {
+      await fetch(`${apiUrl}/${id}`, { method: 'DELETE' });
+      fetchItems();
+    }
+
+    // Edit item
+    async function editItem(id, currentName, currentQuantity) {
+      const name = prompt('Edit name:', currentName);
+      const quantity = prompt('Edit quantity:', currentQuantity);
+
+      if (name !== null && quantity !== null) {
+        await fetch(`${apiUrl}/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, quantity })
+        });
+        fetchItems();
+      }
+    }
+
+    // Initial load
+    fetchItems();
+  </script>
+</body>
+</html>
